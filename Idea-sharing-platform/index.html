@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Idea Hub — Turn Ideas Into Reality</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<div id="loginModal" class="modal-overlay active">
+  <div class="modal-box login-box">
+    <div class="login-header">
+      <div class="login-logo">💡 Idea Hub</div>
+      <p>Sign in to continue</p>
+    </div>
+    <div id="loginError" class="login-error hidden">Invalid credentials. Try again.</div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="loginUsername" placeholder="Enter your username"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="pass-wrap">
+        <input type="password" id="loginPassword" placeholder="Enter your password"/>
+        <button class="toggle-pass" onclick="togglePass()" tabindex="-1"><i class="fa fa-eye"></i></button>
+      </div>
+    </div>
+    <button class="btn-primary full" onclick="doLogin()">Sign In</button>
+    <div class="login-hint">
+      <strong>Demo users:</strong> user1/pass123 &nbsp;|&nbsp; user2/hello456<br>
+      <strong>Admins:</strong> admin1/admin@2024 &nbsp;|&nbsp; admin2/superadmin &nbsp;|&nbsp; admin3/ideahub#99
+    </div>
+  </div>
+</div>
+
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#home" class="nav-logo">💡 Idea Hub</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" class="nav-link">Home</a></li>
+      <li><a href="#explore" class="nav-link">Explore Ideas</a></li>
+      <li><a href="#add-idea" class="nav-link">Add Idea</a></li>
+      <li><a href="#trending" class="nav-link">Trending</a></li>
+      <li><a href="#about" class="nav-link">About</a></li>
+      <li><a href="#contact" class="nav-link">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="dark-toggle" onclick="toggleDark()" title="Toggle dark mode">
+        <i class="fa fa-moon" id="darkIcon"></i>
+      </button>
+      <div class="user-pill" id="userPill">
+        <i class="fa fa-user"></i>
+        <span id="userLabel">Guest</span>
+        <span id="adminBadge" class="admin-badge hidden">Admin</span>
+        <button class="logout-btn" onclick="doLogout()">Logout</button>
+      </div>
+      <button class="hamburger" onclick="toggleMenu()" id="hamburger">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<section id="home" class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content reveal">
+    <div class="hero-badge">✨ Your idea starts here</div>
+    <h1 class="hero-title">Turn Your Ideas<br/><span class="gradient-text">Into Reality</span></h1>
+    <p class="hero-desc">A creative space where visionaries share bold ideas, discover innovations, and collaborate to shape tomorrow.</p>
+    <div class="hero-btns">
+      <a href="#explore" class="btn-primary">Explore Ideas <i class="fa fa-arrow-right"></i></a>
+      <a href="#add-idea" class="btn-outline">Share Your Idea <i class="fa fa-lightbulb"></i></a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="counter" data-target="240">0</span>+ Ideas</div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="counter" data-target="1300">0</span>+ Users</div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="counter" data-target="85">0</span>% Success Rate</div>
+    </div>
+  </div>
+  <div class="hero-art">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="floating-card fc1">🚀 Startup Idea</div>
+    <div class="floating-card fc2">💡 Innovation</div>
+    <div class="floating-card fc3">🌍 Social Impact</div>
+  </div>
+</section>
+
+<section id="explore" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Discover</span>
+      <h2>Explore Ideas</h2>
+      <p>Browse through groundbreaking ideas from our community</p>
+    </div>
+    <div class="filter-bar reveal">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="Tech">⚙️ Tech</button>
+      <button class="filter-btn" data-filter="Business">💼 Business</button>
+      <button class="filter-btn" data-filter="Social">🌍 Social</button>
+      <button class="filter-btn" data-filter="Health">🏥 Health</button>
+      <button class="filter-btn" data-filter="Education">📚 Education</button>
+      <button class="filter-btn" data-filter="Environment">🌱 Environment</button>
+    </div>
+    <div class="ideas-grid" id="ideasGrid"></div>
+    <div class="empty-state hidden" id="emptyState">
+      <div class="empty-icon">🔍</div>
+      <p>No ideas found in this category.</p>
+    </div>
+  </div>
+</section>
+
+<section id="add-idea" class="section alt-bg">
+  <div class="container narrow">
+    <div class="section-header reveal">
+      <span class="section-tag">Create</span>
+      <h2>Share Your Idea</h2>
+      <p>Have a brilliant idea? Let the world know!</p>
+    </div>
+    <div class="idea-form-card reveal">
+      <div class="form-group">
+        <label>Idea Title <span class="req">*</span></label>
+        <input type="text" id="ideaTitle" placeholder="Give your idea a catchy name..." maxlength="80"/>
+        <span class="char-count" id="titleCount">0/80</span>
+      </div>
+      <div class="form-group">
+        <label>Description <span class="req">*</span></label>
+        <textarea id="ideaDesc" rows="4" placeholder="Describe your idea in detail..." maxlength="500"></textarea>
+        <span class="char-count" id="descCount">0/500</span>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category <span class="req">*</span></label>
+          <select id="ideaCategory">
+            <option value="">Select category...</option>
+            <option>Tech</option>
+            <option>Business</option>
+            <option>Social</option>
+            <option>Health</option>
+            <option>Education</option>
+            <option>Environment</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Attach File <span class="opt">(optional)</span></label>
+          <div class="file-drop" id="fileDrop" onclick="document.getElementById('fileInput').click()">
+            <i class="fa fa-paperclip"></i>
+            <span id="fileLabel">Click or drag a file here</span>
+            <small>PDF, DOC, DOCX, PPT, PPTX</small>
+          </div>
+          <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.ppt,.pptx" style="display:none" onchange="handleFile(this)"/>
+        </div>
+      </div>
+      <div id="formError" class="form-error hidden"></div>
+      <button class="btn-primary full" onclick="submitIdea()">
+        <i class="fa fa-paper-plane"></i> Submit Idea
+      </button>
+    </div>
+    <div id="successAlert" class="success-alert hidden">
+      <i class="fa fa-check-circle"></i>
+      <div><strong>Idea Submitted!</strong><p>Your idea has been added to the hub. 🎉</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="trending" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Hot Right Now</span>
+      <h2>Trending Ideas</h2>
+      <p>The most loved ideas this week</p>
+    </div>
+    <div class="trending-grid" id="trendingGrid"></div>
+  </div>
+</section>
+
+<section id="about" class="section alt-bg">
+  <div class="container">
+    <div class="about-layout reveal">
+      <div class="about-text">
+        <span class="section-tag">About Us</span>
+        <h2>What is Idea Hub?</h2>
+        <p>Idea Hub is a community-driven platform designed to empower creative thinkers, entrepreneurs, and changemakers. We believe every great breakthrough starts with a simple idea.</p>
+        <p>Whether you're a solo founder, a student, or a seasoned professional, Idea Hub gives you a stage to share your vision, receive feedback, and connect with collaborators.</p>
+        <div class="about-pills">
+          <span class="pill">🚀 Innovation</span>
+          <span class="pill">🤝 Collaboration</span>
+          <span class="pill">💡 Creativity</span>
+          <span class="pill">🌍 Impact</span>
+        </div>
+      </div>
+      <div class="about-art">
+        <div class="about-card ac1"><span>💡</span><p>Share boldly</p></div>
+        <div class="about-card ac2"><span>🔥</span><p>Inspire others</p></div>
+        <div class="about-card ac3"><span>🌱</span><p>Grow together</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Get In Touch</span>
+      <h2>Contact Us</h2>
+      <p>We'd love to hear from you</p>
+    </div>
+    <div class="contact-layout reveal">
+      <div class="contact-links">
+        <a href="mailto:hello@ideahub.io" class="contact-item">
+          <div class="contact-icon"><i class="fa fa-envelope"></i></div>
+          <div><strong>Email</strong><span>hello@ideahub.io</span></div>
+        </a>
+        <a href="https://linkedin.com" target="_blank" class="contact-item">
+          <div class="contact-icon li"><i class="fab fa-linkedin-in"></i></div>
+          <div><strong>LinkedIn</strong><span>linkedin.com/ideahub</span></div>
+        </a>
+        <a href="https://github.com" target="_blank" class="contact-item">
+          <div class="contact-icon gh"><i class="fab fa-github"></i></div>
+          <div><strong>GitHub</strong><span>github.com/ideahub</span></div>
+        </a>
+      </div>
+      <div class="contact-form-card">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="cName" placeholder="John Doe"/>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="cEmail" placeholder="you@example.com"/>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea id="cMessage" rows="4" placeholder="Write your message..."></textarea>
+        </div>
+        <div id="contactSuccess" class="success-alert hidden">
+          <i class="fa fa-check-circle"></i>
+          <div><strong>Message sent!</strong><p>We'll get back to you soon.</p></div>
+        </div>
+        <button class="btn-primary full" onclick="sendContact()">Send Message <i class="fa fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">💡 Idea Hub</div>
+    <p class="footer-tagline">Empowering every idea to change the world.</p>
+    <div class="footer-socials">
+      <a href="#"><i class="fab fa-twitter"></i></a>
+      <a href="#"><i class="fab fa-instagram"></i></a>
+      <a href="#"><i class="fab fa-linkedin-in"></i></a>
+      <a href="#"><i class="fab fa-github"></i></a>
+      <a href="#"><i class="fab fa-youtube"></i></a>
+    </div>
+    <p class="footer-copy">© 2025 Idea Hub. All rights reserved.</p>
+  </div>
+</footer>
+
+<div id="editModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Edit Idea</h3>
+      <button class="modal-close" onclick="closeEditModal()"><i class="fa fa-times"></i></button>
+    </div>
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="editTitle" maxlength="80"/>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="editDesc" rows="4" maxlength="500"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="editCategory">
+        <option>Tech</option><option>Business</option><option>Social</option>
+        <option>Health</option><option>Education</option><option>Environment</option>
+      </select>
+    </div>
+    <div id="editError" class="form-error hidden"></div>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeEditModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="commentModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>💬 Comments</h3>
+      <button class="modal-close" onclick="closeCommentModal()"><i class="fa fa-times"></i></button>
+    </div>
+    <div class="comments-list" id="commentsList"></div>
+    <div class="comment-input-row">
+      <input type="text" id="commentInput" placeholder="Write a comment..." onkeydown="if(event.key==='Enter') addComment()"/>
+      <button class="btn-primary" onclick="addComment()"><i class="fa fa-paper-plane"></i></button>
+    </div>
+  </div>
+</div>
+
+<div id="deleteModal" class="modal-overlay hidden">
+  <div class="modal-box small">
+    <div class="delete-icon">🗑️</div>
+    <h3>Delete this idea?</h3>
+    <p>This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
